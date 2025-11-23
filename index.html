@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OS Process Scheduler</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="animated-background">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+            <div class="shape shape-4"></div>
+            <div class="shape shape-5"></div>
+            <div class="shape shape-6"></div>
+            <div class="particle particle-1"></div>
+            <div class="particle particle-2"></div>
+            <div class="particle particle-3"></div>
+            <div class="particle particle-4"></div>
+            <div class="particle particle-5"></div>
+        </div>
+        <div class="login-card">
+            <div class="login-header">
+                <h1>🖥️ OS Process Scheduler</h1>
+                <p id="authSubtitle">Please log in to continue</p>
+            </div>
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="loginTab" onclick="switchAuthMode('login')">Log In</button>
+                <button class="auth-tab" id="signupTab" onclick="switchAuthMode('signup')">Sign Up</button>
+            </div>
+            
+            <!-- Login Form -->
+            <form id="loginForm" class="auth-form active">
+                <div class="form-group">
+                    <label for="loginUsername">Username:</label>
+                    <input type="text" id="loginUsername" placeholder="Enter your username" required autofocus>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password:</label>
+                    <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Log In</button>
+                <div id="loginError" class="error-message"></div>
+            </form>
+            
+            <!-- Sign Up Form -->
+            <form id="signupForm" class="auth-form">
+                <div class="form-group">
+                    <label for="signupUsername">Username:</label>
+                    <input type="text" id="signupUsername" placeholder="Choose a username" required>
+                </div>
+                <div class="form-group">
+                    <label for="signupPassword">Password:</label>
+                    <input type="password" id="signupPassword" placeholder="Create a password" required minlength="4">
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password:</label>
+                    <input type="password" id="confirmPassword" placeholder="Confirm your password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Create Account</button>
+                <div id="signupError" class="error-message"></div>
+                <div id="signupSuccess" class="success-message"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="container" style="display: none;">
+        <header>
+            <div class="header-content">
+                <div>
+                    <h1>🖥️ OS Process Scheduler</h1>
+                    <p>Simulate various CPU scheduling algorithms</p>
+                </div>
+                <div class="user-info">
+                    <span id="userDisplay">Welcome, <strong id="usernameDisplay"></strong></span>
+                    <button id="logoutBtn" class="btn btn-secondary">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="left-panel">
+                <div class="card">
+                    <h2>Add Process</h2>
+                    <form id="processForm">
+                        <div class="form-group">
+                            <label for="processName">Process Name:</label>
+                            <input type="text" id="processName" placeholder="P1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="arrivalTime">Arrival Time:</label>
+                            <input type="number" id="arrivalTime" min="0" value="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="burstTime">Burst Time:</label>
+                            <input type="number" id="burstTime" min="1" value="1" required>
+                        </div>
+                        <div class="form-group" id="priorityInput">
+                            <label for="priority">Priority (Lower = Higher):</label>
+                            <input type="number" id="priority" min="1" value="1" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add Process</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2>Process Queue</h2>
+                    <div id="processList" class="process-list"></div>
+                    <div style="display: flex; gap: 10px;">
+                        <button id="saveWorkBtn" class="btn btn-primary" style="flex: 1;">Save Work</button>
+                        <button id="loadWorkBtn" class="btn btn-primary" style="flex: 1;">Load Work</button>
+                        <button id="clearBtn" class="btn btn-secondary" style="flex: 1;">Clear All</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Saved Work</h2>
+                    <div id="savedWorkInfo" class="saved-work-info">
+                        <div class="empty-state">No saved work found</div>
+                    </div>
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                        <button id="viewSavedWorkBtn" class="btn btn-primary" style="flex: 1;">View Saved Work</button>
+                        <button id="deleteSavedWorkBtn" class="btn btn-secondary" style="flex: 1;">Delete Saved Work</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="card">
+                    <h2>Scheduling Algorithm</h2>
+                    <div class="algorithm-selector">
+                        <select id="algorithmSelect">
+                            <option value="fcfs">First Come First Serve (FCFS)</option>
+                            <option value="sjf">Shortest Job First (SJF)</option>
+                            <option value="srtf">Shortest Remaining Time First (SRTF)</option>
+                            <option value="priority">Priority Scheduling (Non-Preemptive)</option>
+                            <option value="priorityPreemptive">Priority Scheduling (Preemptive)</option>
+                            <option value="roundRobin">Round Robin (RR)</option>
+                        </select>
+                        <div id="quantumInput" class="form-group" style="display: none;">
+                            <label for="quantum">Time Quantum:</label>
+                            <input type="number" id="quantum" min="1" value="2">
+                        </div>
+                        <button id="scheduleBtn" class="btn btn-success">Schedule Processes</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Gantt Chart</h2>
+                    <div id="ganttChart" class="gantt-chart"></div>
+                </div>
+
+                <div class="card">
+                    <h2>Results</h2>
+                    <div id="results" class="results"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
+
